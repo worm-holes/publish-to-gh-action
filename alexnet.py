@@ -1,21 +1,16 @@
 import torch.nn as nn
 from torch import nn
 import torch
-import torchvision
 from torchvision import transforms
 import torchvision.transforms as transforms
 import matplotlib.pyplot as plt
 import numpy as np
 import torch.nn as nn
-import torch.nn.functional as F
 import torch.optim as optim
-from collections import OrderedDict
-from torchvision import datasets
 from torchvision.datasets import ImageFolder
 from torchvision import transforms
-import random
 import os
-import torch.backends.cudnn as cudnn
+import zipfile
 import torch.optim as optim
 import torch.utils.data
 import torch.optim as optim
@@ -96,13 +91,13 @@ def main():
     ])
 
     file_path = './'
-    trainset = ImageFolder(file_path+'dataset/tra',  transform=transform)
-    validationset = ImageFolder(file_path+'dataset/val', transform=transform)
-    testset = ImageFolder(file_path+'dataset/tes',  transform=transform)
+    trainSet = ImageFolder(file_path+'dataset/tra',  transform=transform)
+    validSet = ImageFolder(file_path+'dataset/val', transform=transform)
+    testSet = ImageFolder(file_path+'dataset/tes',  transform=transform)
 
-    trainloader = torch.utils.data.DataLoader(trainset, batch_size=4, shuffle=True, num_workers=2)
-    validationloader = torch.utils.data.DataLoader(validationset, batch_size=4, shuffle=True, num_workers=2)
-    testloader = torch.utils.data.DataLoader(testset, batch_size=4, shuffle=True, num_workers=2)
+    trainLoader = torch.utils.data.DataLoader(trainSet, batch_size=4, shuffle=True, num_workers=2)
+    validLoader = torch.utils.data.DataLoader(validSet, batch_size=4, shuffle=True, num_workers=2)
+    testLoader = torch.utils.data.DataLoader(testSet, batch_size=4, shuffle=True, num_workers=2)
 
     classes = ('Centromere','Golgi','Homogeneous','Nucleolar','NuMem','Speckled')
 
@@ -133,7 +128,7 @@ def main():
         print(f'{epoch_str:-^40s}')
         print(f'Learning rate: {optimizer.param_groups[0]["lr"]}')
         running_loss = 0.0
-        for i, data in enumerate(trainloader, 0):
+        for i, data in enumerate(trainLoader, 0):
             # get the inputs
             inputs, labels = data[0].cuda(),data[1].cuda()
             # zero the parameter gradients
@@ -151,12 +146,12 @@ def main():
                 print('[%d, %5d] loss: %.3f' % (epoch + 1, i + 1, running_loss / iteration))
                 loss_list.append(running_loss / iteration)
             running_loss = 0.0
-        eval_model_train(model, trainloader, device, tra_acc_list)
-        eval_model_validation(model, validationloader, device, val_acc_list)
+        eval_model_train(model, trainLoader, device, tra_acc_list)
+        eval_model_validation(model, validLoader, device, val_acc_list)
         scheduler.step(loss.item())
     print('Finished Training')
 
-    eval_model_test(model, testloader, device)
+    eval_model_test(model, testLoader, device)
     
     x_acc=[]
     for i in range(len(tra_acc_list)):
@@ -190,5 +185,20 @@ def main():
     plt.legend()
     plt.show()
 
+
+def unzip_file(zip_src, dst_dir):
+    r = zipfile.is_zipfile(zip_src)
+    if r:     
+        fz = zipfile.ZipFile(zip_src, 'r')
+        for file in fz.namelist():
+            fz.extract(file, dst_dir)       
+    else:
+        print('This is not zip')
+
+
 if __name__ == "__main__":
+    
+    if(not os.path.exists('./dataset')):
+        unzip_file('./dataset.zip', './')
+        
     main()
