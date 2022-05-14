@@ -2,6 +2,7 @@ import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from train import train
 from scipy import signal as ss
 
 
@@ -59,7 +60,16 @@ def get_latest_csv(path):
 
 
 def load_history():
-    latest_csv = get_latest_csv('./logs')
+
+    log_path = './logs'
+
+    if not os.path.exists(log_path):
+        os.makedirs(log_path)
+
+    if len(os.listdir(log_path)) == 0:
+        train()
+
+    latest_csv = get_latest_csv(log_path)
     latest_acc = './logs/history-acc' + latest_csv
     latest_loss = './logs/history-loss' + latest_csv
     acc_list = pd.read_csv(latest_acc)

@@ -1,7 +1,9 @@
+import os
 import torch
 import argparse
 import torchvision.transforms as transforms
 from PIL import Image
+from train import train
 
 parser = argparse.ArgumentParser(description='predict')
 parser.add_argument('--target', type=str,
@@ -23,9 +25,16 @@ def embeding(img_path):
 
 
 if __name__ == "__main__":
+
     classes = ('Centromere', 'Golgi', 'Homogeneous',
                'NuMem', 'Nucleolar', 'Speckled')
-    model = torch.load('./model/save.pt')
+
+    saved_model_path = './model/save.pt'
+
+    if not os.path.exists(saved_model_path):
+        train()
+
+    model = torch.load(saved_model_path)
     torch.cuda.empty_cache()
     model = model.cuda()
     input = embeding(args.target).cuda()
