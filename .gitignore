@@ -19996,3 +19996,8 @@ dataset/tra/Speckled/03073.png
 dataset/tra/Speckled/03074.png
 dataset/tra/Speckled/03076.png
 dataset/tra/Speckled/03077.png
+dataset/*
+__pycache__/*
+test/*
+logs/*
+model/*
