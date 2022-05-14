@@ -40,11 +40,11 @@ python evaluate.py --target ./test/Golgi.png
 ## Results
 
 <div align=center>
-<img width="605" src="https://george-chou-github-io.vercel.app/covers/HEp-2/f12.png"/><br>
+<img width="605" src=".github/loss.png"/><br>
 <b>Loss curve</b>
 </div>
 
 <div align=center>
-<img width="605" src="https://george-chou-github-io.vercel.app/covers/HEp-2/f13.png"/><br>
+<img width="605" src=".github/acc.png"/><br>
 <b>Training and validation accuracy</b>
 </div>
