@@ -7,19 +7,22 @@ import requests
 
 
 class GitHubReleaseManager:
-    def __init__(self, version: str, token: str):
-        self.repo = os.getenv("GITHUB_REPOSITORY")
-        self.name = self.repo.split("/")[-1].split("_")[-1]
-        self.pkg = f"{self.name.lower()}.tar.gz"
+    def __init__(
+        self, version: str, token: str, name: str = "", prerelease: bool = False
+    ):
+        repo = os.getenv("GITHUB_REPOSITORY") or os.path.basename(os.getcwd())
+        self.repo = repo
+        self.name = (name or repo.split("/")[-1].split("_")[-1]).lower()
+        self.pkg = f"{self.name}.tar.gz"
         self.endpoint = f"https://api.github.com/repos/{self.repo}"
         self.ver = version
-        self.token = token
+        self.prerelease = prerelease
         self.header = {
-            "Authorization": f"token {token}",
-            "Accept": "application/vnd.github.v3+json",
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
         }
         self.headers = {
-            "Authorization": f"token {token}",
+            "Authorization": f"Bearer {token}",
             "Content-Type": "application/octet-stream",
         }
 
@@ -32,14 +35,31 @@ class GitHubReleaseManager:
             return release_url
 
         response.raise_for_status()  # 2. 判断 release 是否存在
-        response = requests.get(release_url, headers=self.header)
-        response.raise_for_status()
         tag_release = None
-        releases: list[dict] = response.json()
-        for release in releases:
-            if release.get("tag_name") == self.ver:
-                tag_release = release
+        page = 1
+        while True:
+            response = requests.get(
+                release_url,
+                headers=self.header,
+                params={"per_page": 100, "page": page},
+            )
+            response.raise_for_status()
+            releases: list[dict] = response.json()
+            if not releases:
                 break
+
+            tag_release = next(
+                (
+                    release
+                    for release in releases
+                    if release.get("tag_name") == self.ver
+                ),
+                None,
+            )
+            if tag_release or len(releases) < 100:
+                break
+
+            page += 1
 
         if tag_release:
             response = requests.delete(
@@ -47,16 +67,18 @@ class GitHubReleaseManager:
                 headers=self.header,
             )
             if response.status_code == 204:
-                print(f"Releases with tag {self.ver} have successfully been deleted!")
+                print(f"Release with tag {self.ver} has been deleted!")
             else:
                 response.raise_for_status()
 
         else:
-            print(f"No release found with tag {self.ver}, only tag will be deleted.")
+            print(
+                f"No release found with tag {self.ver}, only the tag will be deleted."
+            )
         # 3. 删除 tag
         response = requests.delete(tag_url, headers=self.header)
         if response.status_code == 204:
-            print(f"The tag {self.ver} has successfully been deleted!")
+            print(f"Tag {self.ver} has been deleted!")
         else:
             response.raise_for_status()
 
@@ -71,7 +93,7 @@ class GitHubReleaseManager:
                 "name": f"v{self.ver}",
                 "body": "",
                 "draft": True,
-                "prerelease": False,
+                "prerelease": self.prerelease,
             },
         )
         if response.status_code != 201:
@@ -82,12 +104,12 @@ class GitHubReleaseManager:
         upl_url = upload_url.split("{")[0]
         with open(self.pkg, "rb") as f:
             data = f.read()
-            md5sum = hashlib.md5(data).hexdigest()
-            response = requests.post(
-                f"{upl_url}?name={self.pkg}",
-                headers=self.headers,
-                data=data,
-            )
+        md5sum = hashlib.md5(data).hexdigest()
+        response = requests.post(
+            f"{upl_url}?name={self.pkg}",
+            headers=self.headers,
+            data=data,
+        )
 
         if response.status_code == 201:
             print(f"{self.pkg} with md5 has successfully been uploaded!")
@@ -105,13 +127,13 @@ class GitHubReleaseManager:
             headers=self.header,
         )
         response.raise_for_status()
-        print(f"🎉 {self.name} release has been published!")
+        print(f"{self.name} release has been published!")
 
     def check_release(self):
         try:
             response = requests.get(
                 f"{self.endpoint}/releases/tags/{self.ver}",
-                headers={"Authorization": f"token {self.token}"},
+                headers=self.header,
             )
             response.raise_for_status()
             return True
@@ -120,6 +142,11 @@ class GitHubReleaseManager:
             return False
 
     def release(self):
+        if not os.path.isfile(self.pkg):
+            raise SystemExit(
+                f"Package {self.pkg} not found. "
+                "Run the calling repository's build.py to generate it before this step."
+            )
         self.publish_release()
         while not self.check_release():
             self.publish_release()
@@ -163,8 +190,37 @@ class GitHubReleaseManager:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Auto GitHub release")
-    parser.add_argument("--ver", required=True, help="Release version")
-    parser.add_argument("--token", required=True, help="Your GitHub Access Token")
+    parser = argparse.ArgumentParser(
+        description="Publish rogsoft plugin package to GitHub Releases"
+    )
+    parser.add_argument(
+        "--ver", default=os.getenv("INPUT_VERSION"), help="Release version (tag name)"
+    )
+    parser.add_argument(
+        "--token",
+        default=os.getenv("INPUT_TOKEN"),
+        help="GitHub token with contents: write permission",
+    )
+    parser.add_argument(
+        "--name",
+        default=os.getenv("INPUT_NAME") or "",
+        help="Plugin package name without the .tar.gz suffix",
+    )
+    parser.add_argument(
+        "--prerelease",
+        default=os.getenv("INPUT_PRERELEASE", "false"),
+        help="Mark the release as a pre-release (true/false)",
+    )
     args = parser.parse_args()
-    GitHubReleaseManager(args.ver, args.token).release()
+
+    if not args.ver:
+        parser.error("version is required (use --ver or the INPUT_VERSION env var)")
+    if not args.token:
+        parser.error("token is required (use --token or the INPUT_TOKEN env var)")
+
+    GitHubReleaseManager(
+        args.ver,
+        args.token,
+        args.name,
+        str(args.prerelease).lower() == "true",
+    ).release()

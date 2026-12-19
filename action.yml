@@ -1,0 +1,42 @@
+name: "Release to GitHub"
+description: >-
+  Publishes a rogsoft plugin package (<name>.tar.gz, built by the calling
+  repository's build.py) to GitHub Releases, replacing any existing release
+  with the same version.
+author: "worm-holes"
+branding:
+  icon: "package"
+  color: "blue"
+
+inputs:
+  version:
+    description: "Release version, used directly as the tag name."
+    required: true
+  token:
+    description: "GitHub token with contents: write permission."
+    required: false
+    default: ${{ github.token }}
+  name:
+    description: >-
+      Plugin package name without the .tar.gz suffix. Defaults to the last
+      underscore-separated segment of the repository name, lowercased.
+    required: false
+  prerelease:
+    description: "Set to 'true' to mark the release as a pre-release."
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Python dependencies
+      run: pip install -r "$GITHUB_ACTION_PATH/requirements.txt"
+      shell: bash
+    - name: Publish package to GitHub Release
+      run: python "$GITHUB_ACTION_PATH/release.py"
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_NAME: ${{ inputs.name }}
+        INPUT_PRERELEASE: ${{ inputs.prerelease }}
