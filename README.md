@@ -2,7 +2,7 @@
 
 将 rogsoft 插件仓库中 `build.py` 生成的同名插件包（`<插件名>.tar.gz`）发布到 GitHub Release 的 GitHub Action。
 
-[![license](https://img.shields.io/github/license/worm-holes/release-to-gh)](LICENSE)
+[![license](https://img.shields.io/github/license/worm-holes/release-to-gh.svg)](./LICENSE)
 
 ## 功能
 
