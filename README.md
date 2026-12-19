@@ -21,8 +21,8 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"   # 推送 v* 标签（通常在 main 分支上）时触发
+    branches:
+      - main   # 推送到 main 分支时触发
 
 permissions:
   contents: write
@@ -31,16 +31,20 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build plugin package
         run: python build.py   # 插件仓库中的构建脚本，生成 <插件名>.tar.gz
 
+      - name: Get plugin version
+        id: version
+        run: echo "version=$(cat version)" >> "$GITHUB_OUTPUT"   # 读取仓库根目录的 version 文件
+
       - name: Publish to GitHub Release
         uses: worm-holes/release-to-gh@main
         with:
-          version: ${{ github.ref_name }}      # 必填：发布版本，用作 tag 名
-          token: ${{ secrets.GH_TOKEN }}        # 必填：GitHub 令牌
+          version: ${{ steps.version.outputs.version }}   # 必填：发布版本，用作 tag 名
+          token: ${{ secrets.GH_TOKEN }}                  # 必填：GitHub 令牌
           # name: 插件名        # 可选，默认取仓库名最后一个 "_" 段（小写）
           # prerelease: "true" # 可选，标记为预发布
 ```
