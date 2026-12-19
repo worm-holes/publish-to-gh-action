@@ -90,6 +90,7 @@ class GitHubReleaseManager:
             headers=self.header,
             json={
                 "tag_name": self.ver,
+                "target_commitish": "main",
                 "name": f"v{self.ver}",
                 "body": "",
                 "draft": True,
@@ -198,7 +199,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--token",
-        default=os.getenv("INPUT_TOKEN"),
+        default=os.getenv("INPUT_TOKEN") or os.getenv("GH_TOKEN"),
         help="GitHub token with contents: write permission",
     )
     parser.add_argument(
@@ -216,7 +217,9 @@ if __name__ == "__main__":
     if not args.ver:
         parser.error("version is required (use --ver or the INPUT_VERSION env var)")
     if not args.token:
-        parser.error("token is required (use --token or the INPUT_TOKEN env var)")
+        parser.error(
+            "token is required (use --token, the INPUT_TOKEN or GH_TOKEN env var)"
+        )
 
     GitHubReleaseManager(
         args.ver,

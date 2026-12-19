@@ -9,12 +9,13 @@ branding:
 
 inputs:
   version:
-    description: "Release version, used directly as the tag name."
+    description: >-
+      Release version, used directly as the tag name. The tag is created on
+      the main branch by default.
     required: true
   token:
-    description: "GitHub token with contents: write permission."
-    required: false
-    default: ${{ github.token }}
+    description: "GitHub token with contents: write permission (secrets.GH_TOKEN)."
+    required: true
   name:
     description: >-
       Plugin package name without the .tar.gz suffix. Defaults to the last
