@@ -1,7 +1,6 @@
 name: "Release Package to GitHub"
 description: >-
-  Publishes a rogsoft plugin package (<name>.tar.gz, built by the calling
-  repository's build.py) to GitHub Releases, replacing any existing release
+  Publishes a rogsoft plugin package (<name>.tar.gz) to GitHub Releases, replacing any existing release
   with the same version.
 author: "worm-holes"
 branding:
