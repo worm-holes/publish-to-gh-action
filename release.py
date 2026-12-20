@@ -7,16 +7,15 @@ import requests
 
 
 class GitHubReleaseManager:
-    def __init__(
-        self, version: str, token: str, name: str = "", prerelease: bool = False
-    ):
+    def __init__(self, version: str, token: str, name="", prelease=False):
         repo = os.getenv("GITHUB_REPOSITORY") or os.path.basename(os.getcwd())
         self.repo = repo
         self.name = (name or repo.split("/")[-1].split("_")[-1]).lower()
         self.pkg = f"{self.name}.tar.gz"
         self.endpoint = f"https://api.github.com/repos/{self.repo}"
-        self.ver = f"v{version}"
-        self.prerelease = prerelease
+        self.ver = version.lower().strip()
+        self.ver = self.ver if self.ver.startswith("v") else f"v{self.ver}"
+        self.prelease = prelease
         self.header = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -94,7 +93,7 @@ class GitHubReleaseManager:
                 "name": self.ver,
                 "body": "",
                 "draft": True,
-                "prerelease": self.prerelease,
+                "prerelease": self.prelease,
             },
         )
         if response.status_code != 201:
