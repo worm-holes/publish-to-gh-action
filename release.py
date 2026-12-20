@@ -4,7 +4,6 @@ import random
 import hashlib
 import argparse
 import requests
-import subprocess
 
 
 class GitHubReleaseManager:
@@ -106,24 +105,6 @@ class GitHubReleaseManager:
         with open(self.pkg, "rb") as f:
             data = f.read()
 
-        if "nt" == os.name:
-            md5sum = hashlib.md5(data).hexdigest()
-        else:
-            md5sum = subprocess.run(
-                [
-                    "bash",
-                    "-o",
-                    "pipefail",
-                    "-c",
-                    "md5sum -- \"$1\" | awk '{print $1}'",
-                    "bash",
-                    self.pkg,
-                ],
-                check=True,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-
         response = requests.post(
             f"{upl_url}?name={self.pkg}",
             headers=self.headers,
@@ -134,7 +115,7 @@ class GitHubReleaseManager:
         else:
             response.raise_for_status()
 
-        return response_dict["id"], md5sum
+        return response_dict["id"], hashlib.md5(data).hexdigest()
 
     def publish_release(self):
         release_url = self.clean_release()
