@@ -104,13 +104,13 @@ class GitHubReleaseManager:
         upl_url = upload_url.split("{")[0]
         with open(self.pkg, "rb") as f:
             data = f.read()
+
         md5sum = hashlib.md5(data).hexdigest()
         response = requests.post(
             f"{upl_url}?name={self.pkg}",
             headers=self.headers,
             data=data,
         )
-
         if response.status_code == 201:
             print(f"{self.pkg} with md5 has successfully been uploaded!")
         else:
@@ -147,6 +147,7 @@ class GitHubReleaseManager:
                 f"Package {self.pkg} not found. "
                 "Run the calling repository's build.py to generate it before this step."
             )
+
         self.publish_release()
         while not self.check_release():
             self.publish_release()
@@ -212,7 +213,6 @@ if __name__ == "__main__":
         help="Mark the release as a pre-release (true/false)",
     )
     args = parser.parse_args()
-
     if not args.ver:
         parser.error("version is required (use --ver or the INPUT_VERSION env var)")
     if not args.token:
