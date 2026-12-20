@@ -2,6 +2,7 @@ import os
 import time
 import random
 import hashlib
+import subprocess
 import argparse
 import requests
 
@@ -105,7 +106,24 @@ class GitHubReleaseManager:
         with open(self.pkg, "rb") as f:
             data = f.read()
 
-        md5sum = hashlib.md5(data).hexdigest()
+        if "nt" == os.name:
+            md5sum = hashlib.md5(data).hexdigest()
+        else:
+            md5sum = subprocess.run(
+                [
+                    "bash",
+                    "-o",
+                    "pipefail",
+                    "-c",
+                    "md5sum -- \"$1\" | awk '{print $1}'",
+                    "bash",
+                    self.pkg,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+
         response = requests.post(
             f"{upl_url}?name={self.pkg}",
             headers=self.headers,
