@@ -1,8 +1,8 @@
-# release-to-gh
+# publish-to-gh-action
 
 将 rogsoft 插件仓库中 `build.py` 生成的同名插件包（`<插件名>.tar.gz`）发布到 GitHub Release 的 GitHub Action。
 
-[![license](https://img.shields.io/github/license/worm-holes/release-to-gh.svg)](./LICENSE)
+[![license](https://img.shields.io/github/license/worm-holes/publish-to-gh-action.svg)](./LICENSE)
 
 ## 功能
 
@@ -41,7 +41,7 @@ jobs:
         run: echo "version=$(cat version)" >> "$GITHUB_OUTPUT"   # 读取仓库根目录的 version 文件
 
       - name: Publish to GitHub Release
-        uses: worm-holes/release-to-gh@main
+        uses: worm-holes/publish-to-gh-action@main
         with:
           version: ${{ steps.version.outputs.version }}   # 必填：发布版本，用作 tag 名
           token: ${{ secrets.GH_TOKEN }}                  # 必填：GitHub 令牌
@@ -49,7 +49,7 @@ jobs:
           # prerelease: "true" # 可选，标记为预发布
 ```
 
-> 建议本 action 仓库稳定后打上版本 tag（如 `v1`），在工作流中固定引用 `worm-holes/release-to-gh@v1` 而非 `@main`。
+> 建议本 action 仓库稳定后打上版本 tag（如 `v1`），在工作流中固定引用 `worm-holes/publish-to-gh-action@v1` 而非 `@main`。
 
 ## 输入
 
