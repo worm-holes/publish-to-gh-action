@@ -2,9 +2,9 @@ import os
 import time
 import random
 import hashlib
-import subprocess
 import argparse
 import requests
+import subprocess
 
 
 class GitHubReleaseManager:
