@@ -10,8 +10,9 @@ branding:
 inputs:
   version:
     description: >-
-      Release version, used directly as the tag name. The tag is created on
-      the main branch by default.
+      Release version. The GitHub tag uses the plain version (for example, 1.2.3);
+      the release title adds v (for example, v1.2.3). The tag is created on the
+      main branch by default.
     required: true
   token:
     description: "GitHub token with contents: write permission (secrets.GH_TOKEN)."

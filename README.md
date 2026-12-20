@@ -43,22 +43,20 @@ jobs:
       - name: Publish to GitHub Release
         uses: worm-holes/publish-to-gh-action@main
         with:
-          version: ${{ steps.version.outputs.version }}   # 必填：发布版本，用作 tag 名
+          version: ${{ steps.version.outputs.version }}   # 必填：纯版本号，如 1.2.3
           token: ${{ secrets.GH_TOKEN }}                  # 必填：GitHub 令牌
           # name: 插件名        # 可选，默认取仓库名最后一个 "_" 段（小写）
           # prerelease: "true" # 可选，标记为预发布
 ```
 
-> 建议本 action 仓库稳定后打上版本 tag（如 `v1`），在工作流中固定引用 `worm-holes/publish-to-gh-action@v1` 而非 `@main`。
-
 ## 输入
 
-| 输入         | 必填 | 默认值                        | 说明                                                           |
-| ------------ | ---- | ----------------------------- | -------------------------------------------------------------- |
-| `version`    | 是   | -                             | 发布版本，用作 tag 名；tag 默认创建在 main 分支                |
-| `token`      | 是   | -                             | GitHub 令牌，需要 `contents: write` 权限（`secrets.GH_TOKEN`） |
-| `name`       | 否   | 仓库名最后一个 `_` 段（小写） | 插件包名（不含 `.tar.gz` 后缀）                                |
-| `prerelease` | 否   | `false`                       | 设为 `"true"` 时标记为预发布                                   |
+| 输入         | 必填 | 默认值                        | 说明                                                                                                                 |
+| ------------ | ---- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `version`    | 是   | -                             | 发布版本；tag 使用纯版本号（如 `1.2.3`），release title 使用带 `v` 的版本号（如 `v1.2.3`）；tag 默认创建在 main 分支 |
+| `token`      | 是   | -                             | GitHub 令牌，需要 `contents: write` 权限（`secrets.GH_TOKEN`）                                                       |
+| `name`       | 否   | 仓库名最后一个 `_` 段（小写） | 插件包名（不含 `.tar.gz` 后缀）                                                                                      |
+| `prerelease` | 否   | `false`                       | 设为 `"true"` 时标记为预发布                                                                                         |
 
 ## 权限
 

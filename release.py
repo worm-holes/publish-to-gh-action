@@ -13,8 +13,13 @@ class GitHubReleaseManager:
         self.name = (name or repo.split("/")[-1].split("_")[-1]).lower()
         self.pkg = f"{self.name}.tar.gz"
         self.endpoint = f"https://api.github.com/repos/{self.repo}"
-        self.ver = version.lower().strip()
-        self.ver = self.ver if self.ver.startswith("v") else f"v{self.ver}"
+        normalized_version = version.lower().strip()
+        self.ver = (
+            normalized_version[1:]
+            if normalized_version.startswith("v")
+            else normalized_version
+        )
+        self.title = f"v{self.ver}"
         self.prelease = prelease
         self.header = {
             "Authorization": f"Bearer {token}",
@@ -90,7 +95,7 @@ class GitHubReleaseManager:
             json={
                 "tag_name": self.ver,
                 "target_commitish": "main",
-                "name": self.ver,
+                "name": self.title,
                 "body": "",
                 "draft": True,
                 "prerelease": self.prelease,
