@@ -140,3 +140,4 @@ cython_debug/
 # Rogsoft plugin packages
 *.tar.gz
 .vscode/*
+test.*
